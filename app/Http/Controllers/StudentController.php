@@ -84,7 +84,10 @@ class StudentController extends Controller
         if ($request->hasFile('profilePic')) {
             $picNameWithExt = $request->file('profilePic')->getClientOriginalName();
             $picName = pathinfo($picNameWithExt, PATHINFO_FILENAME);
-            $extension = $request->file('profilePic')->getClientOriginalExtension();
+            $extension = strtolower($request->file('profilePic')->getClientOriginalExtension());
+            if (!in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
+                return redirect()->back()->with('flash_message_error', 'invalid image type');
+            }
             $picNameToStore = $picName.time().".".$extension;
             $request->file('profilePic')->move(base_path().'/public/profilePic/', $picNameToStore);
         }
